@@ -1403,7 +1403,7 @@ export default function BrainfulApp() {
       <span className="text-xs font-semibold text-white tracking-[0.18em]">BF</span>
       </div>
       <div className="flex flex-col leading-tight">
-      <span className="text-lg font-semibold text-[#2F3E46] tracking-wide">Brainful</span>
+      <span className="text-lg font-semibold text-[#2F3E46] tracking-wide">Brainfull</span>
       <span className="text-[0.65rem] uppercase tracking-[0.2em] text-[#6D6875]/80">Calm Console</span>
       </div>
     </div>
