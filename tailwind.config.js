@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
@@ -15,7 +16,7 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        soft: '0 25px 70px rgba(47, 62, 70, 0.12)',
+        soft: '0 20px 60px var(--shadow-color, rgba(47,62,70,0.12))',
       },
       borderRadius: {
         '3xl': '1.75rem',
