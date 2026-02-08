@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Wind, NotebookPen, Palette, Brain, Compass, BarChart3,
-  Settings, Sparkles, PanelLeftOpen, PanelLeftClose, Music,
+  Settings, Sparkles, PanelLeftOpen, PanelLeftClose, Music, Pause,
 } from 'lucide-react';
 
 import { useBrainfulStore } from './hooks/useBrainfulStore';
 import { useTheme } from './hooks/useTheme';
-import { dockSections, lofiStations } from './data/constants';
+import { dockSections, lofiStations, radioGenres } from './data/constants';
 
 import BreathingGuide from './components/BreathingGuide';
 import ReflectionJournal from './components/ReflectionJournal';
@@ -197,6 +197,7 @@ export default function BrainfulApp() {
   const [radioStationId, setRadioStationId] = useState(lofiStations[0].id);
   const [isRadioPlaying, setIsRadioPlaying] = useState(false);
   const [isRadioVisible, setIsRadioVisible] = useState(false);
+  const audioRef = useRef(null);
 
   // Persist theme preference
   useEffect(() => {
@@ -439,6 +440,9 @@ export default function BrainfulApp() {
         </div>
       </nav>
 
+      {/* ── Persistent audio element (never unmounts) ──────────────────── */}
+      <audio ref={audioRef} crossOrigin="anonymous" preload="none" style={{ display: 'none' }} />
+
       {/* ── Floating Radio Widget ─────────────────────────────────────────── */}
       <div className="fixed bottom-20 lg:bottom-4 right-4 z-40 pointer-events-none">
         <div className="flex flex-col items-end gap-2 pointer-events-auto">
@@ -457,38 +461,60 @@ export default function BrainfulApp() {
                   setRadioStationId={setRadioStationId}
                   isRadioPlaying={isRadioPlaying}
                   setIsRadioPlaying={setIsRadioPlaying}
+                  audioRef={audioRef}
                 />
               </motion.div>
             )}
           </AnimatePresence>
 
-          <button
-            type="button"
-            className="glass-card rounded-full shadow-md px-3 py-2.5 flex items-center gap-2 hover:shadow-lg transition-shadow"
-            style={{ color: 'var(--text)' }}
-            onClick={() => setIsRadioVisible(prev => !prev)}
-            aria-label={isRadioVisible ? 'Hide radio player' : 'Show radio player'}
-          >
-            <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#84A98C] via-[#E29578] to-[#6D6875] flex items-center justify-center">
-              <Music size={10} className="text-white" />
-            </div>
-            <span className="hidden sm:inline text-xs font-medium tracking-wide">
-              {isRadioPlaying ? 'Now Playing' : 'Ambient Radio'}
-            </span>
+          <div className="flex items-center gap-1.5">
+            {/* Play/Pause quick button — always visible when playing */}
             {isRadioPlaying && (
-              <span className="flex gap-0.5 items-end h-3">
-                {[0, 1, 2].map(i => (
-                  <motion.span
-                    key={i}
-                    className="w-0.5 rounded-full"
-                    style={{ background: 'var(--primary)' }}
-                    animate={{ height: [4, 12, 4] }}
-                    transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
-                  />
-                ))}
-              </span>
+              <motion.button
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                type="button"
+                className="glass-card rounded-full shadow-md w-9 h-9 flex items-center justify-center hover:shadow-lg transition-shadow"
+                style={{ color: 'var(--text)' }}
+                onClick={() => {
+                  const audio = audioRef.current;
+                  if (audio) { audio.pause(); setIsRadioPlaying(false); }
+                }}
+                aria-label="Pause music"
+              >
+                <Pause size={14} />
+              </motion.button>
             )}
-          </button>
+
+            {/* Toggle panel button */}
+            <button
+              type="button"
+              className="glass-card rounded-full shadow-md px-3 py-2.5 flex items-center gap-2 hover:shadow-lg transition-shadow"
+              style={{ color: 'var(--text)' }}
+              onClick={() => setIsRadioVisible(prev => !prev)}
+              aria-label={isRadioVisible ? 'Hide radio player' : 'Show radio player'}
+            >
+              <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#84A98C] via-[#E29578] to-[#6D6875] flex items-center justify-center">
+                <Music size={10} className="text-white" />
+              </div>
+              <span className="hidden sm:inline text-xs font-medium tracking-wide">
+                {isRadioPlaying ? 'Now Playing' : 'Ambient Radio'}
+              </span>
+              {isRadioPlaying && (
+                <span className="flex gap-0.5 items-end h-3">
+                  {[0, 1, 2].map(i => (
+                    <motion.span
+                      key={i}
+                      className="w-0.5 rounded-full"
+                      style={{ background: 'var(--primary)' }}
+                      animate={{ height: [4, 12, 4] }}
+                      transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
+                    />
+                  ))}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 

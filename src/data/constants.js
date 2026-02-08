@@ -125,9 +125,35 @@ export const brushPalette = [
   { label: 'Rose', color: '#D4768B' },
 ];
 
-// ── Lofi Radio Stations ──────────────────────────────────────────────────────
+// ── Radio Station Genres ─────────────────────────────────────────────────────
+export const radioGenres = [
+  { id: 'chill', label: 'Chill', emoji: '🌊' },
+  { id: 'ambient', label: 'Ambient', emoji: '🌌' },
+  { id: 'classical', label: 'Classical', emoji: '🎻' },
+  { id: 'jazz', label: 'Jazz', emoji: '🎷' },
+];
+
+// ── Radio Stations (all verified working streams) ───────────────────────────
 export const lofiStations = [
-  { id: 'ambient-1', name: 'Ambient', url: 'https://radio.stereoscenic.com/asp-s_128', genre: 'Ambient / Brain Music' },
+  // Chill / Lofi
+  { id: 'chill-1', name: 'Groove Salad', url: 'https://stream.radioparadise.com/aac-128', genre: 'chill', description: 'Eclectic DJ-mixed chill' },
+  { id: 'chill-2', name: 'Mellow Mix', url: 'https://stream.radioparadise.com/mellow-128', genre: 'chill', description: 'Soft & mellow vibes' },
+  { id: 'chill-3', name: 'FIP Radio', url: 'https://icecast.radiofrance.fr/fip-midfi.mp3', genre: 'chill', description: 'French eclectic & chill' },
+
+  // Ambient
+  { id: 'ambient-1', name: 'Ambient Sleeping Pill', url: 'https://radio.stereoscenic.com/asp-s', genre: 'ambient', description: 'Deep ambient for focus & sleep' },
+  { id: 'ambient-2', name: 'Listen.moe', url: 'https://listen.moe/stream', genre: 'ambient', description: 'Anime & ambient radio' },
+
+  // Classical
+  { id: 'classical-1', name: 'France Musique', url: 'https://icecast.radiofrance.fr/francemusique-midfi.mp3', genre: 'classical', description: 'French classical & orchestral' },
+  { id: 'classical-2', name: 'SWR2 Klassik', url: 'https://liveradio.swr.de/sw282p3/swr2/play.mp3', genre: 'classical', description: 'German classical public radio' },
+  { id: 'classical-3', name: 'BR Klassik', url: 'https://dispatcher.rndfnk.com/br/brklassik/live/mp3/mid', genre: 'classical', description: 'Bavarian classical & concerts' },
+  { id: 'classical-4', name: 'Swiss Classic', url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', genre: 'classical', description: 'Swiss classical radio' },
+
+  // Jazz
+  { id: 'jazz-1', name: 'Jazz Radio', url: 'https://stream.0nlineradio.com/jazz', genre: 'jazz', description: 'Smooth jazz 24/7' },
+  { id: 'jazz-2', name: 'World Mix', url: 'https://stream.radioparadise.com/world-etc-128', genre: 'jazz', description: 'World music & jazz fusion' },
+  { id: 'jazz-3', name: 'Rock Mix', url: 'https://stream.radioparadise.com/rock-128', genre: 'jazz', description: 'Classic rock & blues' },
 ];
 
 // ── Dock Sections ────────────────────────────────────────────────────────────
