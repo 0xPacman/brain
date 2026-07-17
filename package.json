@@ -1,0 +1,10 @@
+{
+  "name": "brainful",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Brainful — a calm console for your mind. Breathe, reflect, focus.",
+  "scripts": {
+    "build": "echo \"Brainful is a zero-build static app — nothing to compile.\"",
+    "dev": "npx serve public -l 4173"
+  }
+}
