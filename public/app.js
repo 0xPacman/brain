@@ -195,6 +195,7 @@ views.home = () => {
   const prompt = PROMPTS[new Date().getDate() % PROMPTS.length];
   const headWords = `${greeting()}. A quiet space to breathe, reflect, and rest.`.split(" ");
   const headHTML = headWords.map((w, i) => `<span class="rw" style="--i:${i}">${w.startsWith("breathe") ? `<em>breathe</em>${w.slice(8)}` : w}</span>`).join(" ");
+  const ARROW = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 6l6 6-6 6"/></svg>`;
   const v = el(`<section class="view view-enter">
     <div class="hero">
       <div>
@@ -214,29 +215,37 @@ views.home = () => {
       </div>
     </div>
 
-    <div class="grid g-4" style="margin-bottom:30px">
+    <div class="reveal today-head" style="animation-delay:.04s">
+      <span class="eyebrow">Today</span>
+      <span class="faint" style="font-size:12.5px">${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</span>
+    </div>
+    <div class="grid g-4" style="margin:14px 0 42px">
       ${statTile("Mood", todayMood ? moodGlyph(todayMood.v) + " " + MOODS[todayMood.v].lbl : "—", todayMood ? "checked in today" : "no check-in yet")}
       ${statTile("Focus today", todayFocus ? todayFocus + "<small> min</small>" : "0<small> min</small>", "time in flow")}
       ${statTile("Breaths", todayBreathe ? String(todayBreathe) : "0", "cycles completed")}
       ${statTile("Streak", st + `<small> ${st === 1 ? "day" : "days"}</small>`, "days in a row")}
     </div>
 
-    <div class="grid g-3">
-      <div class="card interactive reveal" onclick="location.hash='#/breathe'" style="animation-delay:.1s">
-        <span class="ni-ico" data-i="breathe" style="width:26px;height:26px;color:var(--accent)"></span>
-        <h3 style="font-family:var(--serif);font-size:20px;margin:12px 0 6px">Breathe</h3>
-        <p class="muted" style="font-size:13.5px">Four guided rhythms, from 4·7·8 to the physiological sigh.</p>
+    <span class="eyebrow reveal" style="animation-delay:.1s">Begin here</span>
+    <div class="ac-grid" style="margin:16px 0 18px">
+      <button class="action-card reveal ac-breathe" style="animation-delay:.14s" onclick="location.hash='#/breathe'" aria-label="Breathe">
+        <div class="ac-emblem"><span class="ac-ring"></span><span class="ac-ring r2"></span><span class="ac-halo"></span><span class="ac-core"></span></div>
+        <div class="ac-body"><h3 class="ac-title">Breathe</h3><p class="ac-desc">Four guided rhythms, from 4·7·8 to the physiological sigh.</p></div>
+        <span class="ac-go">Begin a breath ${ARROW}</span>
+      </button>
+      <button class="action-card reveal ac-focus" style="animation-delay:.2s" onclick="location.hash='#/focus'" aria-label="Focus">
+        <div class="ac-emblem"><span class="ac-sweep"></span><span class="ac-halo"></span><span class="ac-core"></span></div>
+        <div class="ac-body"><h3 class="ac-title">Focus</h3><p class="ac-desc">One thing at a time. A gentle timer and a short list.</p></div>
+        <span class="ac-go">Start a session ${ARROW}</span>
+      </button>
+    </div>
+
+    <div class="prompt-band reveal" style="animation-delay:.28s">
+      <div>
+        <span class="eyebrow">A prompt for today</span>
+        <p class="prompt-q">${prompt}</p>
       </div>
-      <div class="card interactive reveal" onclick="location.hash='#/focus'" style="animation-delay:.18s">
-        <span class="ni-ico" data-i="focus" style="width:26px;height:26px;color:var(--accent)"></span>
-        <h3 style="font-family:var(--serif);font-size:20px;margin:12px 0 6px">Focus</h3>
-        <p class="muted" style="font-size:13.5px">One thing at a time. A gentle timer and a short list.</p>
-      </div>
-      <div class="card reveal" style="animation-delay:.26s">
-        <span class="eyebrow" style="color:var(--sand)">A prompt for today</span>
-        <p style="font-family:var(--serif);font-size:19px;font-style:italic;margin-top:12px;line-height:1.4;color:var(--text)">${prompt}</p>
-        <a href="#/reflect" class="pill" style="margin-top:14px">Write about it →</a>
-      </div>
+      <a href="#/reflect" class="btn ghost prompt-btn">Write about it ${ARROW}</a>
     </div>
   </section>`);
   return v;
