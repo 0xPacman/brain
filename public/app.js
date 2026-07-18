@@ -2,11 +2,46 @@
    Brainful — calm console. App logic (zero dependencies).
    ═══════════════════════════════════════════════════════════ */
 
+import { LivingOrb } from "./orb.js";
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const uid = () => Math.random().toString(36).slice(2, 9);
 const pad = (n) => String(n).padStart(2, "0");
+const prefersReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches || (state.settings && state.settings.reduce);
+
+/* living-orb mounting (mount after the host is in the DOM & measurable) */
+let activeOrbs = [];
+function mountOrbs(node) {
+  $$(".orb-host", node).forEach((host) => { const orb = new LivingOrb(host, { reduced: prefersReduced() }); host._orb = orb; activeOrbs.push(orb); });
+}
+function clearOrbs() { activeOrbs.forEach((o) => { try { o.destroy(); } catch {} }); activeOrbs = []; }
+
+/* split a heading into word spans for the hero stagger */
+function splitWords(parts) {
+  // parts: array of {t} plain words or {t, em:true}
+  let i = 0, out = "";
+  parts.forEach((seg) => {
+    seg.t.split(/(\s+)/).forEach((w) => {
+      if (/^\s+$/.test(w)) { out += w; return; }
+      if (!w) return;
+      out += `<span class="rw" style="--i:${i++}">${seg.em ? `<em>${escapeHTML(w)}</em>` : escapeHTML(w)}</span>`;
+    });
+  });
+  return out;
+}
+
+/* session-complete moment */
+let celebrateT;
+function celebrate(title, sub) {
+  const v = $("#doneVeil"); if (!v) return;
+  $("#dvTitle").textContent = title; $("#dvSub").textContent = sub || "";
+  v.classList.add("show"); clearTimeout(celebrateT);
+  const dismiss = () => { v.classList.remove("show"); v.removeEventListener("pointerdown", dismiss); };
+  v.addEventListener("pointerdown", dismiss);
+  celebrateT = setTimeout(dismiss, 3800);
+}
 
 /* ─── persistence ─── */
 const NS = "brainful.v2.";
@@ -17,7 +52,7 @@ const store = {
 const dayKey = (ts = Date.now()) => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 
 const state = {
-  settings: store.get("settings", { accent: "mint", sound: false, reduce: false }),
+  settings: store.get("settings", { accent: "jade", sound: false, reduce: false }),
   mood: store.get("mood", []),        // {d, v(0..4), t}
   journal: store.get("journal", []),  // {id, t, body, mood}
   focus: store.get("focus", []),      // {d, mins, t}
@@ -28,18 +63,19 @@ const state = {
 const save = (k) => store.set(k, state[k]);
 
 /* ─── accent palettes ─── */
+// [hi, base, deep, glow] — no lavender as a control (aura-only per the design)
 const ACCENTS = {
-  mint: ["#7ee0b8", "#3fbf8f"],
-  sand: ["#ecc999", "#caa46a"],
-  rose: ["#f0a6a0", "#d97b73"],
-  lav:  ["#aab9ff", "#7b8ce0"],
-  sky:  ["#8fd4ea", "#4fa8c9"],
+  jade: ["#8bdbbc", "#68c2a2", "#41a083", "#70ddb1"],
+  teal: ["#8fd8cf", "#5bb8ac", "#3c9186", "#79d6c9"],
+  sand: ["#e9d1ac", "#e0c69f", "#c89b69", "#e6cfa4"],
+  sky:  ["#a6d6ea", "#7cbfda", "#4f9ac0", "#93cee6"],
+  rose: ["#f0b3ad", "#e59a93", "#cf7b73", "#efb0aa"],
 };
 function applyAccent(name) {
-  const [a, deep] = ACCENTS[name] || ACCENTS.mint;
-  document.documentElement.style.setProperty("--accent", a);
-  document.documentElement.style.setProperty("--accent-deep", deep);
-  const meta = $('meta[name="theme-color"]'); if (meta) meta.content = "#0a0f0d";
+  const c = ACCENTS[name] || ACCENTS.jade;
+  const r = document.documentElement.style;
+  r.setProperty("--accent", c[1]); r.setProperty("--accent-hi", c[0]);
+  r.setProperty("--accent-deep", c[2]); r.setProperty("--accent-glow", c[3]);
 }
 function applyReduce(on) { document.documentElement.style.setProperty("scroll-behavior", "auto");
   document.body.classList.toggle("reduce", !!on); }
@@ -138,13 +174,13 @@ const PROMPTS = [
 /* ─── breathing patterns ─── */
 const PATTERNS = [
   { id: "478", name: "4·7·8 Calm", meta: "3 phases · 19s", desc: "Dr. Weil's classic for the nervous system. A long exhale tips you toward calm.",
-    phases: [{ k: "Inhale", s: 4, to: 1 }, { k: "Hold", s: 7, to: 1 }, { k: "Exhale", s: 8, to: 0.5 }] },
+    phases: [{ k: "Inhale", s: 4, b: 1 }, { k: "Hold", s: 7, b: 1 }, { k: "Exhale", s: 8, b: 0 }] },
   { id: "box", name: "Box Breathing", meta: "4 phases · 16s", desc: "Four equal sides. Used to stay steady under pressure.",
-    phases: [{ k: "Inhale", s: 4, to: 1 }, { k: "Hold", s: 4, to: 1 }, { k: "Exhale", s: 4, to: 0.5 }, { k: "Hold", s: 4, to: 0.5 }] },
-  { id: "coherent", name: "Coherent", meta: "2 phases · 12s", desc: "Five breaths a minute. Balances the heart–mind loop.",
-    phases: [{ k: "Inhale", s: 6, to: 1 }, { k: "Exhale", s: 6, to: 0.5 }] },
+    phases: [{ k: "Inhale", s: 4, b: 1 }, { k: "Hold", s: 4, b: 1 }, { k: "Exhale", s: 4, b: 0 }, { k: "Hold", s: 4, b: 0 }] },
+  { id: "coherent", name: "Coherent", meta: "2 phases · 12s", desc: "Five breaths a minute. Balances the heart and mind.",
+    phases: [{ k: "Inhale", s: 6, b: 1 }, { k: "Exhale", s: 6, b: 0 }] },
   { id: "sigh", name: "Physiological Sigh", meta: "3 phases · 8s", desc: "Double inhale, long exhale. The fastest reset when overwhelmed.",
-    phases: [{ k: "Inhale", s: 2, to: 0.86 }, { k: "Top up", s: 1, to: 1 }, { k: "Exhale", s: 5, to: 0.46 }] },
+    phases: [{ k: "Inhale", s: 2, b: 0.7 }, { k: "Top up", s: 1, b: 1 }, { k: "Exhale", s: 5, b: 0 }] },
 ];
 
 /* ═══════════════ VIEWS ═══════════════ */
@@ -157,21 +193,23 @@ views.home = () => {
   const todayBreathe = state.breathe.filter(b => b.d === dayKey()).reduce((a, b) => a + b.cycles, 0);
   const st = streak();
   const prompt = PROMPTS[new Date().getDate() % PROMPTS.length];
+  const headWords = `${greeting()}. A quiet space to breathe, reflect, and rest.`.split(" ");
+  const headHTML = headWords.map((w, i) => `<span class="rw" style="--i:${i}">${w.startsWith("breathe") ? `<em>breathe</em>${w.slice(8)}` : w}</span>`).join(" ");
   const v = el(`<section class="view view-enter">
     <div class="hero">
       <div>
         <span class="eyebrow reveal" style="animation-delay:.05s">Sanctuary</span>
-        <h1 class="display reveal" style="animation-delay:.12s">${greeting()}. A quiet space to <em>breathe</em>, reflect, and rest.</h1>
-        <p class="lede reveal" style="animation-delay:.2s">Nothing here is urgent. Move at an easy pace — a single breath is enough to begin.</p>
-        <div class="reveal" style="animation-delay:.28s; margin-top:26px; display:flex; gap:12px; flex-wrap:wrap">
+        <h1 class="display display--big hero-head" aria-label="${greeting()}. A quiet space to breathe, reflect, and rest." style="margin-top:20px">${headHTML}</h1>
+        <p class="lede reveal" style="animation-delay:.5s">Nothing here is urgent. Move at an easy pace. A single breath is enough to begin.</p>
+        <div class="reveal" style="animation-delay:.6s; margin-top:28px; display:flex; gap:12px; flex-wrap:wrap">
           <a class="btn" href="#/breathe">Begin a breath</a>
           <a class="btn ghost" href="#/reflect">Check in</a>
         </div>
       </div>
-      <div class="hero-orb-wrap reveal" style="animation-delay:.24s">
-        <div class="orb-scene" style="--orb:220px">
+      <div class="hero-orb-wrap reveal" style="animation-delay:.35s">
+        <div class="orb-scene" style="--orb:300px">
           <div class="orb-halo"></div><div class="orb-halo h2"></div>
-          <div class="orb idle"></div>
+          <div class="orb-host" id="homeOrb"></div>
         </div>
       </div>
     </div>
@@ -216,9 +254,10 @@ views.breathe = () => {
       <div class="pattern-list" id="patterns"></div>
       <div>
         <div class="breathe-stage">
-          <div class="orb-scene" style="--orb:230px">
+          <div class="orb-scene" style="--orb:320px">
             <div class="orb-halo"></div><div class="orb-halo h2"></div>
-            <div class="orb" id="borb"><span class="orb-count" id="ocount"></span></div>
+            <div class="orb-host" id="borbHost"></div>
+            <span class="orb-count" id="ocount"></span>
             <div class="orb-phase" id="ophase">Press begin when you're ready</div>
           </div>
           <div class="breathe-controls">
@@ -241,27 +280,26 @@ views.breathe = () => {
     list.appendChild(b);
   });
 
-  const orb = $("#borb", v), count = $("#ocount", v), phase = $("#ophase", v), dots = $("#bdots", v);
+  const count = $("#ocount", v), phase = $("#ophase", v), dots = $("#bdots", v);
   const startBtn = $("#bstart", v), startLbl = $("#bstartlbl", v);
+  const orbOf = () => { const h = $("#borbHost", v); return h && h._orb; };
   let cycles = 0;
   function drawDots() { dots.innerHTML = ""; for (let i = 0; i < Math.max(6, cycles); i++) dots.appendChild(el(`<i class="${i < cycles ? "done" : ""}"></i>`)); }
-  function resetOrb() { orb.style.transition = "transform .8s var(--ease)"; orb.style.transform = "scale(.5)"; count.textContent = ""; phase.textContent = "Press begin when you're ready"; cycles = 0; drawDots(); }
   drawDots();
-  orb.style.transform = "scale(.5)";
 
   const engine = {
     running: false, ph: 0, timer: null, tick: null,
     start() {
       this.running = true; this.ph = 0; startLbl.textContent = "Pause";
-      startBtn.querySelector("[data-i]").dataset.done = ""; startBtn.querySelector("[data-i]").dataset.i = "pause"; paintIcons(startBtn);
+      const ic = startBtn.querySelector("[data-i]"); ic.dataset.done = ""; ic.dataset.i = "pause"; paintIcons(startBtn);
       this.run();
     },
     run() {
       if (!this.running) return;
       const p = current.phases[this.ph];
-      Ambient.cue(p.k.startsWith("Inhale") || p.k === "Top up" ? 528 : p.k === "Exhale" ? 396 : 480, 0.4);
-      orb.style.transition = `transform ${p.s}s cubic-bezier(.42,0,.24,1)`;
-      orb.style.transform = `scale(${p.to})`;
+      const inhaling = p.k.startsWith("Inhale") || p.k === "Top up";
+      Ambient.cue(inhaling ? 528 : p.k === "Exhale" ? 396 : 480, 0.4);
+      const o = orbOf(); if (o) o.rampTo(p.b, p.s, inhaling ? 1 : 0);
       phase.textContent = p.k;
       let remain = p.s; count.textContent = remain;
       clearInterval(this.tick);
@@ -273,17 +311,19 @@ views.breathe = () => {
         this.run();
       }, p.s * 1000);
     },
-    stop() {
+    stop(silent) {
       if (this.timer) clearTimeout(this.timer); clearInterval(this.tick);
-      if (this.running && cycles > 0) { logBreathe(cycles, current.id); }
+      const finished = this.running && cycles > 0;
+      if (finished) logBreathe(cycles, current.id);
       this.running = false; startLbl.textContent = cycles > 0 ? "Resume" : "Begin";
       const ic = startBtn.querySelector("[data-i]"); ic.dataset.done = ""; ic.dataset.i = "play"; paintIcons(startBtn);
-      count.textContent = ""; phase.textContent = cycles > 0 ? `${cycles} cycle${cycles > 1 ? "s" : ""} — beautiful` : "Press begin when you're ready";
-      orb.style.transition = "transform 1s var(--ease)"; orb.style.transform = "scale(.5)";
+      count.textContent = ""; phase.textContent = cycles > 0 ? `${cycles} cycle${cycles > 1 ? "s" : ""}, beautifully done` : "Press begin when you're ready";
+      const o = orbOf(); if (o) o.rest();
+      if (finished && !silent && cycles >= 3) celebrate("Beautifully done", `${cycles} breath cycles of calm`);
     },
   };
   startBtn.addEventListener("click", () => engine.running ? engine.stop() : engine.start());
-  v.addEventListener("view:leave", () => engine.stop());
+  v.addEventListener("view:leave", () => engine.stop(true));
   paintIcons(v);
   return v;
 };
@@ -295,7 +335,7 @@ function logBreathe(cycles, pattern) {
 /* ── Reflect ── */
 views.reflect = () => {
   const todayMood = state.mood.filter(m => m.d === dayKey()).slice(-1)[0];
-  const v = el(`<section class="view view-enter">
+  const v = el(`<section class="view view-enter" data-accent="sand">
     <span class="eyebrow">Reflect</span>
     <h1 class="display" style="font-size:clamp(30px,4vw,44px)">How are you, <em>really</em>?</h1>
     <p class="lede">No right answer. Just notice, name it, and let it be.</p>
@@ -401,7 +441,9 @@ views.focus = () => {
   function renderDurs() { durBox.innerHTML = ""; DURS.forEach(d => { const b = el(`<button class="pill ${d === dur ? "on" : ""}">${d}m</button>`); b.addEventListener("click", () => { if (running) return; dur = d; store.set("lastDur", d); remain = dur * 60; store.set("lastDur", d); renderDurs(); paint(); }); durBox.appendChild(b); }); }
   function paint() { ttime.textContent = `${pad(Math.floor(remain / 60))}:${pad(remain % 60)}`; const frac = 1 - remain / (dur * 60); ring.style.strokeDashoffset = String(C * frac); }
   function done() { running = false; clearInterval(tid); tstate.textContent = "complete"; tlbl.textContent = "Start"; setIco("play");
-    logFocus(dur); Ambient.cue(660, 0.8); setTimeout(() => Ambient.cue(880, 0.9), 220); remain = dur * 60; paint(); tstate.textContent = "ready"; }
+    logFocus(dur); Ambient.cue(660, 0.8); setTimeout(() => Ambient.cue(880, 0.9), 220);
+    celebrate("Focus complete", `${dur} minutes of deep work`);
+    remain = dur * 60; paint(); tstate.textContent = "ready"; }
   function setIco(name) { const ic = startBtn.querySelector("[data-i]"); ic.dataset.done = ""; ic.dataset.i = name; paintIcons(startBtn); }
   function tick() { remain -= 1; if (remain <= 0) { remain = 0; paint(); done(); return; } paint(); }
   startBtn.addEventListener("click", () => {
@@ -532,8 +574,11 @@ function render() {
   const r = routeOf(); const view = views[r] || views.home;
   const stage = $("#stage");
   if (currentView) currentView.dispatchEvent(new CustomEvent("view:leave"));
+  clearOrbs();
   stage.innerHTML = ""; const node = view(); stage.appendChild(node); currentView = node;
   paintIcons(node);
+  mountOrbs(node);
+  requestAnimationFrame(() => { if (!$("#app").hidden) node.classList.add("is-in"); });
   $$(".nav-item, .tabbar a").forEach(a => a.classList.toggle("active", a.dataset.route === r));
   stage.scrollTop = 0; window.scrollTo(0, 0);
   document.title = r === "home" ? "Brainful — a calm console for your mind" : `Brainful · ${r[0].toUpperCase() + r.slice(1)}`;
@@ -542,6 +587,7 @@ window.addEventListener("hashchange", render);
 
 /* ═══════════════ BOOT ═══════════════ */
 function boot() {
+  if (!prefersReduced()) document.documentElement.classList.add("js-anim");
   applyAccent(state.settings.accent);
   applyReduce(state.settings.reduce);
   paintIcons(document);
@@ -550,7 +596,7 @@ function boot() {
 
   render();
   const boot = $("#boot"); const app = $("#app");
-  const reveal = () => { app.hidden = false; requestAnimationFrame(() => { boot.classList.add("done"); }); };
+  const reveal = () => { app.hidden = false; requestAnimationFrame(() => { boot.classList.add("done"); if (currentView) requestAnimationFrame(() => currentView.classList.add("is-in")); }); };
   // keep boot briefly, unless reduced motion
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || state.settings.reduce) { reveal(); }
   else setTimeout(reveal, 1300);

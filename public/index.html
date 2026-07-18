@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Brainful — a calm console for your mind</title>
   <meta name="description" content="Brainful is a quiet space to breathe, reflect, and focus. Guided breathing, mood journaling, and gentle focus timers — all in your browser, all private." />
-  <meta name="theme-color" content="#0a0f0d" />
+  <meta name="theme-color" content="#080e13" />
   <meta property="og:title" content="Brainful — a calm console for your mind" />
   <meta property="og:description" content="Breathe, reflect, focus. A quiet, private space for your mind." />
   <meta property="og:type" content="website" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22none%22 stroke=%22%237ee0b8%22 stroke-width=%224%22/><circle cx=%2250%22 cy=%2250%22 r=%2222%22 fill=%22%237ee0b8%22 opacity=%220.6%22/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22none%22 stroke=%22%238bdbbc%22 stroke-width=%224%22/><circle cx=%2250%22 cy=%2250%22 r=%2222%22 fill=%22%238bdbbc%22 opacity=%220.6%22/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Instrument+Sans:ital,wght@0,400..600;1,400..500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,340..520,0..100,0..1;1,9..144,340..520,0..100,0..1&family=Hanken+Grotesk:wght@400..600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -78,6 +78,13 @@
     <a href="#/focus" data-route="focus"><span class="ni-ico" data-i="focus"></span><span>Focus</span></a>
     <a href="#/insights" data-route="insights"><span class="ni-ico" data-i="insights"></span><span>Insights</span></a>
   </nav>
+
+  <!-- session-complete moment -->
+  <div class="done-veil" id="doneVeil" aria-hidden="true">
+    <svg class="dv-mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 51 L45 62 L68 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="dv-title" id="dvTitle">Well done</div>
+    <div class="dv-sub" id="dvSub"></div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
