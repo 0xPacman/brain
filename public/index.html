@@ -1,93 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Brainful — a calm console for your mind</title>
-  <meta name="description" content="Brainful is a quiet space to breathe, reflect, and focus. Guided breathing, mood journaling, and gentle focus timers — all in your browser, all private." />
-  <meta name="theme-color" content="#080e13" />
-  <meta property="og:title" content="Brainful — a calm console for your mind" />
-  <meta property="og:description" content="Breathe, reflect, focus. A quiet, private space for your mind." />
-  <meta property="og:type" content="website" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22none%22 stroke=%22%238bdbbc%22 stroke-width=%224%22/><circle cx=%2250%22 cy=%2250%22 r=%2222%22 fill=%22%238bdbbc%22 opacity=%220.6%22/></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,340..520,0..100,0..1;1,9..144,340..520,0..100,0..1&family=Hanken+Grotesk:wght@400..600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#faf9f4">
+  <meta name="description" content="A private space to check in, breathe, focus, and write. Your journal and practice history stay in your browser.">
+  <meta property="og:title" content="Brainful">
+  <meta property="og:description" content="A quiet space to breathe, focus, and write.">
+  <meta property="og:type" content="website">
+  <title>Brainful · Today</title>
+  <link rel="icon" href="./assets/brand.svg">
+  <link rel="preload" href="./assets/lake.webp" as="image">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./practice.css">
+  <link rel="stylesheet" href="./journal.css">
 </head>
 <body>
-  <!-- ambient living background -->
-  <div class="aura" aria-hidden="true">
-    <span class="aura-blob a1"></span>
-    <span class="aura-blob a2"></span>
-    <span class="aura-blob a3"></span>
-    <span class="aura-grain"></span>
-  </div>
-
-  <!-- boot veil -->
-  <div id="boot" class="boot" aria-hidden="true">
-    <div class="boot-mark">
-      <svg viewBox="0 0 100 100" class="boot-ring"><circle cx="50" cy="50" r="42" /></svg>
-      <span class="boot-dot"></span>
+  <a class="skip" href="#view">Skip to content</a>
+  <header class="mast">
+    <div class="frame top">
+      <a class="brand" href="#/" aria-label="Brainful home"><img src="./assets/brand.svg" alt="" width="41" height="41">Brainful</a>
+      <nav id="nav" aria-label="Main"></nav>
+      <div id="utilities"></div>
     </div>
-    <p class="boot-word">breathe</p>
+  </header>
+  <div class="frame">
+    <div id="session" hidden></div>
+    <main id="view" tabindex="-1"></main>
+    <footer><span id="private"></span><button data-action="settings">Preferences</button></footer>
   </div>
-
-  <div class="app" id="app" hidden>
-    <!-- ═══ rail ═══ -->
-    <aside class="rail">
-      <a class="brand" href="#/" aria-label="Brainful home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="5"/><circle class="brand-core" cx="50" cy="50" r="18" fill="currentColor"/></svg>
-        </span>
-        <span class="brand-text">
-          <b>Brainful</b>
-          <i>calm console</i>
-        </span>
-      </a>
-
-      <nav class="nav" aria-label="Sections">
-        <a class="nav-item" href="#/" data-route="home"><span class="ni-ico" data-i="home"></span><span class="ni-label">Sanctuary</span><span class="ni-sub">today</span></a>
-        <a class="nav-item" href="#/breathe" data-route="breathe"><span class="ni-ico" data-i="breathe"></span><span class="ni-label">Breathe</span><span class="ni-sub">4·7·8 &amp; more</span></a>
-        <a class="nav-item" href="#/reflect" data-route="reflect"><span class="ni-ico" data-i="reflect"></span><span class="ni-label">Reflect</span><span class="ni-sub">mood &amp; journal</span></a>
-        <a class="nav-item" href="#/focus" data-route="focus"><span class="ni-ico" data-i="focus"></span><span class="ni-label">Focus</span><span class="ni-sub">timer &amp; tasks</span></a>
-        <a class="nav-item" href="#/insights" data-route="insights"><span class="ni-ico" data-i="insights"></span><span class="ni-label">Insights</span><span class="ni-sub">your rhythm</span></a>
-      </nav>
-
-      <div class="rail-foot">
-        <button class="ghost-btn" id="soundToggle" aria-pressed="false" aria-label="Toggle ambient sound">
-          <span class="ni-ico" data-i="sound"></span><span>Ambient</span>
-        </button>
-        <a class="ghost-btn" href="#/settings" data-route="settings">
-          <span class="ni-ico" data-i="settings"></span><span>Settings</span>
-        </a>
-      </div>
-    </aside>
-
-    <!-- ═══ stage ═══ -->
-    <main class="stage" id="stage" tabindex="-1">
-      <!-- views injected here -->
-    </main>
-  </div>
-
-  <!-- mobile tab bar -->
-  <nav class="tabbar" aria-label="Sections">
-    <a href="#/" data-route="home"><span class="ni-ico" data-i="home"></span><span>Home</span></a>
-    <a href="#/breathe" data-route="breathe"><span class="ni-ico" data-i="breathe"></span><span>Breathe</span></a>
-    <a href="#/reflect" data-route="reflect"><span class="ni-ico" data-i="reflect"></span><span>Reflect</span></a>
-    <a href="#/focus" data-route="focus"><span class="ni-ico" data-i="focus"></span><span>Focus</span></a>
-    <a href="#/insights" data-route="insights"><span class="ni-ico" data-i="insights"></span><span>Insights</span></a>
-  </nav>
-
-  <!-- session-complete moment -->
-  <div class="done-veil" id="doneVeil" aria-hidden="true">
-    <svg class="dv-mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 51 L45 62 L68 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div class="dv-title" id="dvTitle">Well done</div>
-    <div class="dv-sub" id="dvSub"></div>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>Enable JavaScript to use Brainful in this browser.</noscript>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

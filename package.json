@@ -1,10 +1,13 @@
 {
   "name": "brainful",
+  "version": "3.0.0",
   "private": true,
-  "version": "2.0.0",
-  "description": "Brainful — a calm console for your mind. Breathe, reflect, focus.",
+  "type": "module",
+  "description": "A local space for breathing, focus and reflection.",
   "scripts": {
-    "build": "echo \"Brainful is a zero-build static app — nothing to compile.\"",
-    "dev": "npx serve public -l 4173"
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node check.mjs",
+    "test": "node --test tests/*.test.js"
   }
 }

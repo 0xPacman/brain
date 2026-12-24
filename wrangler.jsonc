@@ -1,6 +1,6 @@
 {
   // Brainful — Cloudflare Workers Static Assets (no server code, just static files).
-  // Workers Builds runs `npm run build` (a no-op) then `npx wrangler deploy`,
+  // Workers Builds runs `npm run build` then `npx wrangler deploy`,
   // which uploads everything in ./public and serves it at brainful.0xpacman.com.
   "name": "brainful",
   "compatibility_date": "2025-11-30",
